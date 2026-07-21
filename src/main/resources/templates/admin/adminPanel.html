@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin panel</title>
+
+    <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}">
+    <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : ''}">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+
+    <style>
+        html, body { height: 100%; }
+        body { display: flex; flex-direction: column; }
+        .page-wrapper { flex: 1; }
+        .form-card { max-width: 600px; margin: 0 auto; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-xl navbar-dark bg-dark">
+    <div class="container-fluid">
+        <span class="navbar-brand">
+            <strong id="navbar-user-email">Loading...</strong>
+            with roles:
+            <span id="navbar-user-roles">Loading...</span>
+        </span>
+
+        <div sec:authorize="isAuthenticated()">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn btn-dark">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid page-wrapper">
+    <div class="row h-100">
+        <aside class="col-2 bg-white pt-3">
+            <div class="nav flex-column nav-pills" role="tablist">
+                <button class="nav-link active"
+                        id="admin-tab"
+                        data-bs-toggle="pill"
+                        data-bs-target="#admin-content"
+                        type="button"
+                        role="tab">
+                    Admin
+                </button>
+
+                <button class="nav-link"
+                        id="user-tab"
+                        data-bs-toggle="pill"
+                        data-bs-target="#user-content"
+                        type="button"
+                        role="tab">
+                    User
+                </button>
+            </div>
+        </aside>
+
+        <main class="col-10 bg-light pt-3">
+            <div id="alert-container" class="container-fluid"></div>
+
+            <div class="tab-content">
+                <section class="tab-pane fade show active" id="admin-content" role="tabpanel">
+                    <h2>Admin panel</h2>
+
+                    <ul class="nav nav-tabs mb-3" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active"
+                                    id="users-table-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#users-table-pane"
+                                    type="button"
+                                    role="tab">
+                                Users table
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link"
+                                    id="new-user-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#new-user-pane"
+                                    type="button"
+                                    role="tab">
+                                New User
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="users-table-pane" role="tabpanel">
+                            <div class="card mb-4">
+                                <div class="card-header">All users</div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped align-middle">
+                                            <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Name</th>
+                                                <th>Age</th>
+                                                <th>Email</th>
+                                                <th>Roles</th>
+                                                <th>Edit</th>
+                                                <th>Delete</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="users-table-body"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="new-user-pane" role="tabpanel">
+                            <div class="card mb-4">
+                                <div class="card-header">Add new user</div>
+                                <div class="card-body">
+                                    <form id="new-user-form" class="form-card">
+                                        <div class="mb-3 text-center">
+                                            <label for="new-name" class="form-label fw-bold">First name</label>
+                                            <input id="new-name" type="text" class="form-control"
+                                                   minlength="2" maxlength="50"
+                                                   pattern="[A-Za-zА-Яа-яЁё\s]+" required>
+                                        </div>
+
+                                        <div class="mb-3 text-center">
+                                            <label for="new-age" class="form-label fw-bold">Age</label>
+                                            <input id="new-age" type="number" class="form-control"
+                                                   min="0" max="120" required>
+                                        </div>
+
+                                        <div class="mb-3 text-center">
+                                            <label for="new-email" class="form-label fw-bold">Email</label>
+                                            <input id="new-email" type="email" class="form-control" required>
+                                        </div>
+
+                                        <div class="mb-3 text-center">
+                                            <label for="new-password" class="form-label fw-bold">Password</label>
+                                            <input id="new-password" type="password" class="form-control"
+                                                   minlength="5" maxlength="50" required>
+                                        </div>
+
+                                        <div class="mb-3 text-center">
+                                            <label for="new-roles" class="form-label fw-bold">Roles</label>
+                                            <select id="new-roles" class="form-select" multiple size="2" required></select>
+                                        </div>
+
+                                        <div class="text-center">
+                                            <button type="submit" class="btn btn-success">Add new user</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-pane fade" id="user-content" role="tabpanel">
+                    <h2>User information-page</h2>
+                    <div class="card">
+                        <div class="card-header">About user</div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Age</th>
+                                        <th>Email</th>
+                                        <th>Roles</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="current-user-table-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div class="modal fade" id="edit-user-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="edit-user-form">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit user</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input id="edit-id" type="hidden">
+
+                    <div class="mb-3 text-center">
+                        <label for="edit-id-view" class="form-label fw-bold">ID</label>
+                        <input id="edit-id-view" type="number" class="form-control" disabled>
+                    </div>
+                    <div class="mb-3 text-center">
+                        <label for="edit-name" class="form-label fw-bold">First name</label>
+                        <input id="edit-name" type="text" class="form-control"
+                               minlength="2" maxlength="50"
+                               pattern="[A-Za-zА-Яа-яЁё\s]+" required>
+                    </div>
+                    <div class="mb-3 text-center">
+                        <label for="edit-age" class="form-label fw-bold">Age</label>
+                        <input id="edit-age" type="number" class="form-control"
+                               min="0" max="120" required>
+                    </div>
+                    <div class="mb-3 text-center">
+                        <label for="edit-email" class="form-label fw-bold">Email</label>
+                        <input id="edit-email" type="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3 text-center">
+                        <label for="edit-password" class="form-label fw-bold">Password</label>
+                        <input id="edit-password" type="password" class="form-control"
+                               minlength="5" maxlength="50"
+                               placeholder="Leave empty to keep current password">
+                    </div>
+                    <div class="mb-3 text-center">
+                        <label for="edit-roles" class="form-label fw-bold">Roles</label>
+                        <select id="edit-roles" class="form-select" multiple size="2" required></select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Edit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="delete-user-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="delete-user-form">
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete user</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input id="delete-id" type="hidden">
+
+                    <div class="mb-3 text-center">
+                        <label for="delete-id-view" class="form-label fw-bold">ID</label>
+                        <input id="delete-id-view" type="number" class="form-control" disabled>
+                    </div>
+                    <div class="mb-3 text-center">
+                        <label for="delete-name" class="form-label fw-bold">First name</label>
+                        <input id="delete-name" type="text" class="form-control" disabled>
+                    </div>
+                    <div class="mb-3 text-center">
+                        <label for="delete-age" class="form-label fw-bold">Age</label>
+                        <input id="delete-age" type="number" class="form-control" disabled>
+                    </div>
+                    <div class="mb-3 text-center">
+                        <label for="delete-email" class="form-label fw-bold">Email</label>
+                        <input id="delete-email" type="email" class="form-control" disabled>
+                    </div>
+                    <div class="mb-3 text-center">
+                        <label for="delete-roles" class="form-label fw-bold">Roles</label>
+                        <select id="delete-roles" class="form-select" multiple size="2" disabled></select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>
